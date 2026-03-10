@@ -1,0 +1,56 @@
+# OperatorGroup for GPU Operator
+---
+apiVersion: operators.coreos.com/v1
+kind: OperatorGroup
+metadata:
+  name: gpu-operator-group
+  namespace: nvidia-gpu-operator
+spec:
+  targetNamespaces:
+    - nvidia-gpu-operator
+---
+# NVIDIA GPU Operator Subscription
+# Installs the NVIDIA GPU Operator for GPU management on OpenShift
+---
+apiVersion: operators.coreos.com/v1alpha1
+kind: Subscription
+metadata:
+  name: gpu-operator-certified
+  namespace: nvidia-gpu-operator
+spec:
+  channel: "stable"
+  installPlanApproval: Automatic
+  name: gpu-operator-certified
+  source: certified-operators
+  sourceNamespace: openshift-marketplace
+---
+# ClusterPolicy for NVIDIA GPU Operator
+# Configures GPU management across the cluster
+apiVersion: nvidia.com/v1
+kind: ClusterPolicy
+metadata:
+  name: gpu-cluster-policy
+  namespace: nvidia-gpu-operator
+spec:
+  operator:
+    defaultRuntime: containerd
+  driver:
+    enabled: true
+    # Use driver container from RHEL
+    useOpenDriverManager: true
+  devicePlugin:
+    enabled: true
+  toolkit:
+    enabled: true
+  gfd:
+    enabled: true
+  dcgm:
+    enabled: true
+  dcgmExporter:
+    enabled: true
+  nodeStatusExporter:
+    enabled: true
+  daemonsets:
+    rolloutStrategy: RollingUpdate
+  mig:
+    strategy: "none"

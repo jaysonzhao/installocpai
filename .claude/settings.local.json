@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(oc get nodes --show-labels | grep -iE \"nvidia|gpu\" | head -10)",
+      "Bash(oc get pods -n nvidia-gpu-operator)",
+      "Bash(oc apply -f /Users/haozhao/work/installocpai/02-nvidia-gpu-operator.yaml)"
+    ]
+  }
+}

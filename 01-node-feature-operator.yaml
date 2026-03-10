@@ -1,0 +1,63 @@
+# OperatorGroup for NFD in openshift-nfd namespace
+---
+apiVersion: operators.coreos.com/v1
+kind: OperatorGroup
+metadata:
+  name: nfd-operatorgroup
+  namespace: openshift-nfd
+spec:
+  targetNamespaces:
+    - openshift-nfd
+---
+# Node Feature Operator Subscription
+# Installs the Node Feature Operator in openshift-nfd namespace
+---
+apiVersion: operators.coreos.com/v1alpha1
+kind: Subscription
+metadata:
+  name: node-feature-operator
+  namespace: openshift-nfd
+spec:
+  channel: stable
+  installPlanApproval: Automatic
+  name: nfd
+  source: redhat-operators
+  sourceNamespace: openshift-marketplace
+---
+# NodeFeatureDiscovery Instance
+# Creates an NFD deployment to discover node features
+apiVersion: nfd.openshift.io/v1
+kind: NodeFeatureDiscovery
+metadata:
+  name: nfd-instance
+  namespace: openshift-nfd
+spec:
+  instance: ""
+  operand:
+    image: registry.redhat.io/openshift4/ose-node-feature-discovery-rhel9:v4.19
+    imagePullPolicy: Always
+    servicePort: 12000
+  worker:
+    config:
+      args:
+        - "--subscribe"
+        - "--featurerules-controller"
+    image: registry.redhat.io/openshift4/ose-node-feature-discovery-rhel9:v4.19
+    imagePullPolicy: Always
+    logLevel: info
+  # Enable additional label sources
+  labelSources:
+    - cpu
+    - kernel
+    - local
+    - memory
+    - network
+    - openstack
+    - pci
+    - storage
+    - system
+    - usb
+  # Push labels to Node objects
+  pushRemote: true
+  # Namespace to deploy NFD operands
+  namespace: openshift-nfd
